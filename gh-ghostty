@@ -1,35 +1,36 @@
 #!/usr/bin/env bash
-set -e
 
-echo "Hello gh-ghostty!"
+set -euo pipefail
 
-# Snippets to help get started:
+if ! command -v infocmp &>/dev/null; then
+  echo "Error: 'infocmp' not found. Please install ncurses (it ships with Ghostty on macOS)." >&2
+  exit 1
+fi
 
-# Determine if an executable is in the PATH
-# if ! type -p ruby >/dev/null; then
-#   echo "Ruby not found on the system" >&2
-#   exit 1
-# fi
+echo "Fetching codespaces..."
+codespaces=()
+while IFS= read -r line; do
+  codespaces+=("$line")
+done < <(gh codespace list --json name --jq '.[].name')
 
-# Pass arguments through to another command
-# gh issue list "$@" -R cli/cli
+if [[ ${#codespaces[@]} -eq 0 ]]; then
+  echo "No codespaces found. Create one at https://github.com/codespaces" >&2
+  exit 1
+fi
 
-# Using the gh api command to retrieve and format information
-# QUERY='
-#   query($endCursor: String) {
-#     viewer {
-#       repositories(first: 100, after: $endCursor) {
-#         nodes {
-#           nameWithOwner
-#           stargazerCount
-#         }
-#       }
-#     }
-#   }
-# '
-# TEMPLATE='
-#   {{- range $repo := .data.viewer.repositories.nodes -}}
-#     {{- printf "name: %s - stargazers: %v\n" $repo.nameWithOwner $repo.stargazerCount -}}
-#   {{- end -}}
-# '
-# exec gh api graphql -f query="${QUERY}" --paginate --template="${TEMPLATE}"
+if command -v gum &>/dev/null; then
+  name=$(printf '%s\n' "${codespaces[@]}" | gum choose --header "Select a codespace:") \
+    || { echo "No codespace selected." >&2; exit 1; }
+else
+  echo "Select a codespace:"
+  name=""
+  select name in "${codespaces[@]}"; do
+    [[ -n "$name" ]] && break
+    echo "Invalid selection, try again."
+  done
+  [[ -n "$name" ]] || { echo "No codespace selected." >&2; exit 1; }
+fi
+
+echo "Copying xterm-ghostty terminfo to '$name'..."
+infocmp -x xterm-ghostty | gh cs ssh -c "$name" -- tic -x -
+echo "Done."
