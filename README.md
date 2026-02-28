@@ -7,6 +7,8 @@ A `gh` CLI extension that copies the `xterm-ghostty` terminfo to a GitHub Codesp
 - [gh CLI](https://cli.github.com/) with Codespaces access
 - [Ghostty](https://ghostty.org/) (provides `infocmp` with `xterm-ghostty` support on macOS via ncurses)
 - `tic` available on the codespace (standard on Linux)
+- [fzf](https://github.com/junegunn/fzf) *(optional)* — used as the interactive codespace picker if available
+- [gum](https://github.com/charmbracelet/gum) *(optional)* — used as the interactive codespace picker if `fzf` is not available
 
 ## Installation
 
