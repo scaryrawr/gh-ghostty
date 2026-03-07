@@ -18,11 +18,11 @@ if [[ ${#codespaces[@]} -eq 0 ]]; then
   exit 1
 fi
 
-if command -v fzf &>/dev/null; then
-  name=$(printf '%s\n' "${codespaces[@]}" | fzf --header "Select a codespace:") \
-    || { echo "No codespace selected." >&2; exit 1; }
-elif command -v gum &>/dev/null; then
+if command -v gum &>/dev/null; then
   name=$(printf '%s\n' "${codespaces[@]}" | gum choose --header "Select a codespace:") \
+    || { echo "No codespace selected." >&2; exit 1; }
+elif command -v fzf &>/dev/null; then
+  name=$(printf '%s\n' "${codespaces[@]}" | fzf --header "Select a codespace:") \
     || { echo "No codespace selected." >&2; exit 1; }
 else
   echo "Select a codespace:"
